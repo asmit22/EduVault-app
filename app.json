@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "EduVault",
+    "slug": "eduvault-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "eduvault",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#09090e"
+    },
+    "android": {
+      "androidNavigationBar": {
+        "visible": "sticky-immersive"
+      },
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#09090e"
+      },
+      "package": "com.eduvault.app"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
