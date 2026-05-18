@@ -9,6 +9,7 @@ import { supabase, BUCKETS } from '../../lib/supabase'
 import { useSemesters, useSubjects, useQuestionPapers, useNotes } from '../../hooks/useData'
 import { Input, Button, Badge } from '../../components/ui'
 import { colors, spacing, fontSize, fontWeight, radius } from '../../constants/theme'
+import * as FileSystem from 'expo-file-system'
 
 const EXAM_TYPES = [
   { value: 'mid1',   label: 'Mid Term 1' },
@@ -89,10 +90,14 @@ function UploadPapers({ onMsg }) {
     setSaving(true)
     try {
       const path = `sem${semesterId}/${form.subjectId}/${form.examType}_${form.year}_${Date.now()}.pdf`
-      const response = await fetch(file.uri)
-      const blob = await response.blob()
+      const base64 = await FileSystem.readAsStringAsync(file.uri, {
+      encoding: FileSystem.EncodingType.Base64,
+      })
+      const byteArray = Uint8Array.from(atob(base64), c => c.charCodeAt(0))
 
-      const { error: uploadErr } = await supabase.storage.from(BUCKETS.QUESTION_PAPERS).upload(path, blob, { contentType: 'application/pdf' })
+      const { error: uploadErr } = await supabase.storage
+      .from(BUCKETS.QUESTION_PAPERS)
+      .upload(path, byteArray, { contentType: 'application/pdf' })
       if (uploadErr) throw uploadErr
 
       const { error: dbErr } = await supabase.from('question_papers').insert({
@@ -273,11 +278,17 @@ function UploadNotes({ onMsg }) {
     try {
       const ext = file.name.split('.').pop()
       const path = `sem${semesterId}/${form.subjectId}/${Date.now()}.${ext}`
-      const response = await fetch(file.uri)
-      const blob = await response.blob()
+      const base64 = await FileSystem.readAsStringAsync(file.uri, {
+  encoding: FileSystem.EncodingType.Base64,
+})
+const byteArray = Uint8Array.from(atob(base64), c => c.charCodeAt(0))
+const mimeType = file.name.endsWith('.pdf') ? 'application/pdf'
+  : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-      const { error: uploadErr } = await supabase.storage.from(BUCKETS.NOTES).upload(path, blob)
-      if (uploadErr) throw uploadErr
+const { error: uploadErr } = await supabase.storage
+  .from(BUCKETS.NOTES)
+  .upload(path, byteArray, { contentType: mimeType })
+if (uploadErr) throw uploadErr
 
       const { error: dbErr } = await supabase.from('notes').insert({
         title: form.title, description: form.description,
